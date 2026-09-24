@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { eased } from "./anim";
 
 /**
  * Dad Bot — WhatsApp good-morning auto-reply.
@@ -207,7 +208,7 @@ export function WhatsAppPreview() {
                     visible); others run too but contribute nothing. */}
                 <animate
                   attributeName="opacity"
-                  values="0.4;1;0.4"
+                  {...eased([0.4, 1, 0.4])}
                   dur="1.4s"
                   repeatCount="indefinite"
                 />

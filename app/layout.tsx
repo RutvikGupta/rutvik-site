@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { JetBrains_Mono, Instrument_Serif } from "next/font/google";
-import { ScrollProgress } from "@/components/scroll-progress";
-import { Spotlight } from "@/components/spotlight";
-import { GrainyGradientBackdrop } from "@/components/grainy-gradient-backdrop";
+import { RevealObserver } from "@/components/reveal";
 import "./globals.css";
 
 const aspekta = localFont({
@@ -17,8 +15,7 @@ const aspekta = localFont({
   display: "swap",
 });
 
-/* The Figma reference mixes a bold sans with an italic serif for the
-   display headline — Instrument Serif italic nails the look. */
+/* Italic serif accents inside the sans display headline. */
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: ["400"],
@@ -38,7 +35,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050608",
+  themeColor: "#070709",
 };
 
 export const metadata: Metadata = {
@@ -62,30 +59,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${aspekta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        {/* Above-the-fold textures — preload so the browser fetches them
-            in parallel with HTML parsing instead of waiting for CSS to
-            discover them via background-image / img src. */}
-        <link
-          rel="preload"
-          as="image"
-          href="/hero-blob.webp"
-          type="image/webp"
-        />
-        <link
-          rel="preload"
-          as="image"
-          href="/backdrop-glows.webp"
-          type="image/webp"
+        {/* Flag JS before first paint so scroll-reveal styles only apply
+            when something will actually reveal them. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
         />
       </head>
       <body>
-        <GrainyGradientBackdrop />
-        <Spotlight />
-        <ScrollProgress />
         {children}
+        <RevealObserver />
       </body>
     </html>
   );

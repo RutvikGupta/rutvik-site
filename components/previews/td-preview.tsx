@@ -1,5 +1,7 @@
 "use client";
 
+import { eased } from "./anim";
+
 /**
  * TD Bank — internal status page with auto-logging incident automation.
  *
@@ -63,7 +65,7 @@ export function TDPreview() {
                 {s.alert ? (
                   <animate
                     attributeName="opacity"
-                    values="0.5;1;0.5"
+                    {...eased([0.5, 1, 0.5])}
                     dur="1.6s"
                     repeatCount="indefinite"
                   />
@@ -161,8 +163,7 @@ export function TDPreview() {
 
           <animate
             attributeName="opacity"
-            values="0.24;0.24;1;1;0.24"
-            keyTimes="0;0.35;0.5;0.9;1"
+            {...eased([0.24, 0.24, 1, 1, 0.24], [0, 0.35, 0.5, 0.9, 1])}
             dur="4s"
             repeatCount="indefinite"
           />

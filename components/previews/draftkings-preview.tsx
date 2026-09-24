@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { eased } from "./anim";
 
 /**
  * DraftKings — payments gateway.
@@ -118,15 +119,10 @@ export function DraftKingsPreview() {
               fontWeight="700"
               letterSpacing="0.14em"
               fill="rgba(144,226,180,0.94)"
+              data-preview-anim
+              style={{ animation: "dk-flash 1s ease-out both" }}
             >
               {`+$${fmt.format(Math.floor(lastDeposit.amount / 100))}.${String(lastDeposit.amount % 100).padStart(2, "0")} · ${lastDeposit.rail}`}
-              <animate
-                attributeName="opacity"
-                values="1;1;0"
-                keyTimes="0;0.6;1"
-                dur="1s"
-                fill="freeze"
-              />
             </text>
           </g>
         ) : null}
@@ -162,11 +158,13 @@ export function DraftKingsPreview() {
               fill={rail.color}
               data-preview-anim
             >
+              {/* Loop ends where it starts — the old 0.62 → 1 → 0.72 cycle
+                  snapped back to 0.62 on every repeat. */}
               <animate
                 attributeName="width"
-                values={`${rail.baseWidth * 0.62};${rail.baseWidth};${rail.baseWidth * 0.72}`}
+                {...eased([0.62, 1, 0.72, 0.62].map((f) => rail.baseWidth * f), [0, 0.4, 0.75, 1])}
                 dur="3.6s"
-                begin={`${i * 0.25}s`}
+                begin={`${-i * 0.25}s`}
                 repeatCount="indefinite"
               />
             </rect>
@@ -210,9 +208,9 @@ export function DraftKingsPreview() {
             >
               <animate
                 attributeName="stroke"
-                values="rgba(255,255,255,0.08);rgba(127,212,126,0.44);rgba(255,255,255,0.08)"
+                {...eased(["rgba(255,255,255,0.08)", "rgba(127,212,126,0.44)", "rgba(255,255,255,0.08)"])}
                 dur="3.6s"
-                begin={`${i * 0.35}s`}
+                begin={`${-i * 0.35}s`}
                 repeatCount="indefinite"
               />
             </rect>
@@ -236,9 +234,9 @@ export function DraftKingsPreview() {
             >
               <animate
                 attributeName="opacity"
-                values="0.3;1;0.3"
+                {...eased([0.3, 1, 0.3])}
                 dur="3.6s"
-                begin={`${i * 0.35}s`}
+                begin={`${-i * 0.35}s`}
                 repeatCount="indefinite"
               />
             </circle>

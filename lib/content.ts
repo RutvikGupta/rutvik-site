@@ -18,7 +18,6 @@ export type Highlight = {
 
 export type EntryTheme = {
   accent: string;
-  command: string;
 };
 
 export type JourneyItem = {
@@ -58,7 +57,7 @@ export const journey: JourneyItem[] = [
       "Building LLM-driven infrastructure that automates medical coding for US hospital networks — shipping production systems across data pipelines, AI inference, and operational tooling.",
     stack: ["python", "airflow", "pyspark", "gcp", "bigquery", "dbt", "llms"],
     hasPreview: "fathom",
-    theme: { accent: "#49e6d2", command: "fathom --route" },
+    theme: { accent: "#49e6d2" },
   },
 
   // 2. LYRA — personal project (2026)
@@ -82,7 +81,7 @@ export const journey: JourneyItem[] = [
       { label: "live", href: "https://lyra00.vercel.app" },
       { label: "github", href: "https://github.com/RutvikGupta/lyra" },
     ],
-    theme: { accent: "#e892b8", command: "lyra --listen" },
+    theme: { accent: "#e892b8" },
   },
 
   // 3. DAD BOT — personal project (2026)
@@ -103,7 +102,7 @@ export const journey: JourneyItem[] = [
     stack: ["node.js", "gemini-2.5", "puppeteer", "systemd", "gcp"],
     hasPreview: "whatsapp",
     featuredLinks: [{ label: "github", href: "https://github.com/RutvikGupta/dad-bot" }],
-    theme: { accent: "#9cc36b", command: "dadbot --watch" },
+    theme: { accent: "#9cc36b" },
   },
 
   // 4. DRAFTKINGS
@@ -124,7 +123,7 @@ export const journey: JourneyItem[] = [
     },
     stack: ["c#", ".net", "servicestack", "mysql", "rabbitmq", "elasticsearch", "datadog"],
     hasPreview: "draftkings",
-    theme: { accent: "#7fd47e", command: "payments --process" },
+    theme: { accent: "#7fd47e" },
   },
 
   // 5. HUAWEI — SMARTS open source
@@ -141,7 +140,7 @@ export const journey: JourneyItem[] = [
     stack: ["python", "sumo", "waymo-open", "gh-actions"],
     hasPreview: "smarts",
     featuredLinks: [{ label: "github", href: "https://github.com/huawei-noah/SMARTS" }],
-    theme: { accent: "#74c6ff", command: "smarts --simulate" },
+    theme: { accent: "#74c6ff" },
   },
 
   // 6. TD BANK
@@ -157,7 +156,7 @@ export const journey: JourneyItem[] = [
       "Built an internal Status Page for TD’s engineering orgs — live service health, metrics, searchable directory. JIRA hookup auto-filed tickets and pinged service owners the moment downtime showed up.",
     stack: ["spring-boot", "java", "angularjs", "typescript", "mongodb"],
     hasPreview: "td",
-    theme: { accent: "#73c7aa", command: "status --tail" },
+    theme: { accent: "#73c7aa" },
   },
 
   // 7. UTSC CAP LAB
@@ -178,6 +177,6 @@ export const journey: JourneyItem[] = [
     },
     stack: ["python", "pytorch", "numpy", "pandas", "r"],
     hasPreview: "utsc",
-    theme: { accent: "#a78bc4", command: "train --model" },
+    theme: { accent: "#a78bc4" },
   },
 ];

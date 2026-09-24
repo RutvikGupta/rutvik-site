@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { EASE_OUT, eased } from "./anim";
 
 /**
  * Fathom — medical chart routing.
@@ -53,56 +54,42 @@ const palette = {
 const PULSE_OPACITY_VALUES = "0;1;1;0;0;1;1;0";
 const PULSE_OPACITY_KEYS   = "0;0.04;0.34;0.4;0.65;0.71;0.96;1";
 
+// Negative begins start every pulse mid-flight on first paint — otherwise
+// a not-yet-started pulse renders at the SVG origin (a stray dot in the
+// top-left corner) until its begin time.
 const pulses = [
-  { dest: "bill"   as const, d: `M${CHART_X + CHART_W},52  L${CORE.cx},${CORE.cy} L${DEST_X},68`,  delay: "0s"   },
-  { dest: "review" as const, d: `M${CHART_X + CHART_W},100 L${CORE.cx},${CORE.cy} L${DEST_X},132`, delay: "1.2s" },
-  { dest: "bill"   as const, d: `M${CHART_X + CHART_W},148 L${CORE.cx},${CORE.cy} L${DEST_X},68`,  delay: "2.4s" },
+  { dest: "bill"   as const, d: `M${CHART_X + CHART_W},52  L${CORE.cx},${CORE.cy} L${DEST_X},68`,  begin: "-3.6s" },
+  { dest: "review" as const, d: `M${CHART_X + CHART_W},100 L${CORE.cx},${CORE.cy} L${DEST_X},132`, begin: "-2.4s" },
+  { dest: "bill"   as const, d: `M${CHART_X + CHART_W},148 L${CORE.cx},${CORE.cy} L${DEST_X},68`,  begin: "-1.2s" },
 ];
-
-const PULSE_DUR_MS = 3600;
-const CYCLE_MS = 3600;
 
 export function FathomPreview() {
   const [billCount, setBillCount] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
-  const [billBump, setBillBump] = useState(0);
-  const [reviewBump, setReviewBump] = useState(0);
+  const motionRefs = useRef<Array<SVGAnimateMotionElement | null>>([]);
+  const flashRefs = useRef<Record<"bill" | "review", SVGAnimateElement | null>>({
+    bill: null,
+    review: null,
+  });
 
-  // Drive counters from real pulse-arrival times so the visuals and numbers
-  // stay in lockstep. Pulse N arrives at dest at: pulse.delay + PULSE_DUR_MS.
+  // A pulse reaches its destination exactly when its motion loop repeats,
+  // so count on the SMIL `repeatEvent` itself. Timers would drift from the
+  // animation — and keep ticking while the preview is paused off-screen.
   useEffect(() => {
-    const pending: ReturnType<typeof setTimeout>[] = [];
-
     const bump = (dest: "bill" | "review") => {
-      if (dest === "bill") {
-        setBillCount((c) => (c + 1) % 4);
-        setBillBump((b) => b + 1);
-      } else {
-        setReviewCount((c) => (c + 1) % 4);
-        setReviewBump((b) => b + 1);
-      }
+      if (dest === "bill") setBillCount((c) => (c + 1) % 4);
+      else setReviewCount((c) => (c + 1) % 4);
+      flashRefs.current[dest]?.beginElement();
     };
 
-    const schedule = pulses.map((p, i) => ({
-      dest: p.dest,
-      firstArrivalMs: i * 1200 + PULSE_DUR_MS,
-    }));
-
-    schedule.forEach(({ dest, firstArrivalMs }) => {
-      pending.push(
-        setTimeout(() => {
-          bump(dest);
-          const id = setInterval(() => bump(dest), CYCLE_MS);
-          pending.push(id as unknown as ReturnType<typeof setTimeout>);
-        }, firstArrivalMs)
-      );
+    const els = [...motionRefs.current];
+    const handlers = els.map((el, i) => {
+      const handle = () => bump(pulses[i].dest);
+      el?.addEventListener("repeatEvent", handle);
+      return handle;
     });
-
     return () => {
-      pending.forEach((id) => {
-        clearTimeout(id as unknown as number);
-        clearInterval(id as unknown as number);
-      });
+      els.forEach((el, i) => el?.removeEventListener("repeatEvent", handlers[i]));
     };
   }, []);
 
@@ -194,7 +181,7 @@ export function FathomPreview() {
         >
           <animate
             attributeName="r"
-            values={`${CORE.r - 1};${CORE.r + 1};${CORE.r - 1}`}
+            {...eased([CORE.r - 1, CORE.r + 1, CORE.r - 1])}
             dur="2.8s"
             repeatCount="indefinite"
           />
@@ -217,7 +204,6 @@ export function FathomPreview() {
         {destinations.map((d) => {
           const p = palette[d.tone];
           const count = d.tone === "teal" ? billCount : reviewCount;
-          const bumpKey = d.tone === "teal" ? billBump : reviewBump;
           return (
             <g key={d.label}>
               <rect
@@ -229,14 +215,17 @@ export function FathomPreview() {
                 fill={p.fill}
                 stroke={p.stroke}
               >
-                {/* Flash the stroke briefly whenever this destination receives
-                    a new chart. Tied to the React bump counter via key. */}
+                {/* Flash the stroke whenever this destination receives a
+                    chart — started from the repeatEvent handler above. */}
                 <animate
-                  key={`stroke-${bumpKey}`}
+                  ref={(el) => {
+                    flashRefs.current[d.tone === "teal" ? "bill" : "review"] =
+                      el as SVGAnimateElement | null;
+                  }}
+                  begin="indefinite"
                   attributeName="stroke"
-                  values={`${p.pulse};${p.stroke}`}
-                  keyTimes="0;1"
-                  dur="0.9s"
+                  {...eased([p.pulse, p.stroke], undefined, EASE_OUT)}
+                  dur="1.2s"
                   fill="freeze"
                 />
               </rect>
@@ -274,9 +263,12 @@ export function FathomPreview() {
         {pulses.map((p, i) => (
           <circle key={i} r="3" fill="rgba(130,248,224,1)" data-preview-anim>
             <animateMotion
+              ref={(el) => {
+                motionRefs.current[i] = el as SVGAnimateMotionElement | null;
+              }}
               path={p.d}
               dur="3.6s"
-              begin={p.delay}
+              begin={p.begin}
               repeatCount="indefinite"
             />
             <animate
@@ -284,7 +276,7 @@ export function FathomPreview() {
               values={PULSE_OPACITY_VALUES}
               keyTimes={PULSE_OPACITY_KEYS}
               dur="3.6s"
-              begin={p.delay}
+              begin={p.begin}
               repeatCount="indefinite"
             />
           </circle>

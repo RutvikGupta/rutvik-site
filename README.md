@@ -1,6 +1,6 @@
 # rutvik.dev
 
-Personal site for Rutvik Gupta — Next.js 14 + Tailwind, grainy-editorial-gradient aesthetic.
+Personal site for Rutvik Gupta — Next.js 14 + Tailwind, minimal dark design.
 
 **Live:** https://kivtur.vercel.app
 
@@ -20,24 +20,23 @@ Hosted on Vercel. Pushes to `main` auto-deploy via the Vercel GitHub integration
 
 ```
 app/
-├── layout.tsx                              # Root: fonts + orb backdrop + spotlight
-├── page.tsx                                # Home: hero, journey, résumé, contact
-├── globals.css                             # Palette, grain, orbs, typography
+├── layout.tsx                              # Root: fonts, js flag, reveal observer
+├── page.tsx                                # Home: intro, work, contact
+├── globals.css                             # Tokens, type, motion, preview frames
 └── projects/
     └── dad-bot/
         └── page.tsx                        # Dad Bot case study
 
 components/
-├── header.tsx                              # Serif wordmark + sans nav
-├── section-heading.tsx                     # Small-caps label + serif title
-├── journey-item.tsx                        # Editorial journey card w/ animation
-├── orb-field.tsx                           # 3 blurred gradient orbs (bg layer)
-├── spotlight.tsx                           # Cursor-following radial tint
-├── scroll-progress.tsx                     # Thin scroll progress bar
-├── reveal.tsx                              # IntersectionObserver scroll reveal
-├── lottie-card.tsx                         # Optional Lottie wrapper (unused)
+├── header.tsx                              # Name + text nav
+├── journey-item.tsx                        # One work entry: text + preview
+├── disclosure.tsx                          # Animated "read more" toggle
+├── preview-player.tsx                      # Pauses preview animations off-screen
+├── reveal.tsx                              # Shared IntersectionObserver reveal
 └── previews/                               # One animated SVG per journey entry
+    ├── anim.ts                             # Eased SMIL helper
     ├── fathom-preview.tsx
+    ├── lyra-preview.tsx
     ├── whatsapp-preview.tsx
     ├── smarts-preview.tsx
     ├── draftkings-preview.tsx
@@ -45,21 +44,19 @@ components/
     └── utsc-preview.tsx
 
 lib/
-└── content.ts                              # Journey entries + per-entry themes
+└── content.ts                              # Journey entries + per-entry accents
 ```
 
-## Design — Grainy Editorial Gradient
+## Design — minimal
 
-- **Palette:** deep aubergine canvas `#13101a`, warm cream `#ede6d6`, salmon
-  accent `#ff8b5c`, with violet `#b593f5` and teal `#6fd4d0` gradient seeds.
-- **Typography:** Instrument Serif (display + italic accents), Inter (body +
-  nav), JetBrains Mono (small-caps labels + tags).
-- **Signature moves:** 3-orb blurred gradient backdrop that slowly drifts;
-  fine SVG noise overlay (mix-blend: overlay, ~14% opacity) for film grain;
-  cursor-following warm spotlight; editorial serif headlines with italic
-  accents; small-caps tracked section labels; pill-style stack tags.
-- **Per-entry accents:** each journey card scopes its own `--entry-accent`
-  (salmon, green, gold, blue, red, violet) so borders, hover states, and
-  animation strokes all inherit the role's color.
+- **Palette:** near-black `#070709`, off-white text at a few opacities, one
+  accent per entry (a dot in the meta line and the preview's own colors).
+- **Typography:** Aspekta (display + body), Instrument Serif italic accents in
+  the headline, JetBrains Mono for small labels and stacks.
+- **Motion:** one easing curve (`--ease-out`, expo-out) everywhere. Headline
+  lines rise out of a mask on load; sections fade up once on scroll (desktop
+  only, via a single shared observer); hover underlines draw in. Preview SVGs
+  use eased splines, start mid-loop, and pause when off-screen. Everything
+  respects `prefers-reduced-motion`.
 
-See `design-directions.md` for the research that led here.
+See `design-directions.md` for earlier design research.

@@ -3,25 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #050608;
+  --color-bg: #070709;
   --color-bg-subtle: #0b0d14;
   --color-bg-panel: #0f131e;
-  --color-fg: #f4f5fa;
-  --color-fg-muted: #a7aec6;
-  --color-muted: #6d7590;
+  --color-fg: #f2f2ef;
+  --color-fg-muted: #a1a1a6;
+  --color-muted: #6b6b72;
   --color-line: rgba(255, 255, 255, 0.08);
   --color-line-strong: rgba(255, 255, 255, 0.16);
 
-  --accent-orange: #ff9151;
-  --accent-red: #ff5a3c;
-  --accent-teal: #5ddbc2;
-  --accent-yellow: #ffc16b;
+  --entry-accent: #ff9151;
 
-  --entry-accent: var(--accent-orange);
-
-  --mx: 50vw;
-  --my: 50vh;
-  --cursor-opacity: 0.2;
+  /* One easing curve for everything — a long expo-out tail reads as
+     "settling" rather than "stopping", which is most of what makes motion
+     feel smooth. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
@@ -44,32 +40,17 @@ body {
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  position: relative;
-}
-
-/* Global grain — the PORTFOLIO–GO reference has a very subtle all-over grain
-   that sits above the gradient blobs but below content. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: 220px 220px;
 }
 
 ::selection {
-  background: rgba(255, 145, 81, 0.42);
+  background: rgba(255, 145, 81, 0.36);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 1px solid rgba(255, 145, 81, 0.8);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 a {
@@ -77,253 +58,171 @@ a {
   text-decoration: none;
 }
 
+section[id],
+article[id] {
+  scroll-margin-top: 2rem;
+}
+
 .label {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);
 }
 
-.tag {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  padding: 0.42rem 0.75rem;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-fg-muted);
-  transition:
-    border-color 260ms ease,
-    color 260ms ease,
-    background-color 260ms ease;
-}
-
-.tag:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-  color: var(--color-fg);
-  background: rgba(255, 255, 255, 0.06);
-}
-
 /* ------------------------------------------------------------------
-   HERO — big grainy gradient blob + massive mixed-weight headline
+   TYPE
    ------------------------------------------------------------------ */
 
-.hero-blob {
-  position: absolute;
-  inset: -4rem 0 0 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-/* Baked SVG texture — replaces three stacked blur(90px) layers. The blur
-   and saturate are done once inside the SVG (`feGaussianBlur` +
-   `feColorMatrix`); after first paint the browser caches the rasterized
-   bitmap and just samples it. The slow drift is a compositor-only
-   translate keyframe — no re-paint, no re-rasterize. */
-.hero-blob-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  user-select: none;
-  pointer-events: none;
-  animation: heroBlobDrift 90s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.hero-blob-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.7 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: 180px 180px;
-}
-
-.hero-blob-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 35%, var(--color-bg) 96%);
-  pointer-events: none;
-}
-
-@keyframes heroBlobDrift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
-}
-
-.hero-headline {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: clamp(3.4rem, 13vw, 11rem);
-  line-height: 0.88;
+.display {
+  font-weight: 600;
+  font-size: clamp(2.9rem, 8vw, 7rem);
+  line-height: 0.94;
   letter-spacing: -0.055em;
-  color: #fff;
-  text-shadow: 0 10px 60px rgba(0, 0, 0, 0.45);
+  color: var(--color-fg);
 }
 
-.hero-italic {
+.display em {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.74);
-  letter-spacing: -0.05em;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: rgba(255, 255, 255, 0.5);
 }
 
-.hero-ampersand {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-style: italic;
-  color: rgba(255, 255, 255, 0.42);
-  letter-spacing: 0;
-}
-
-/* ------------------------------------------------------------------
-   SITE BACKDROP — used behind content below the hero; kept quiet.
-   ------------------------------------------------------------------ */
-
-.site-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--color-bg);
-}
-
-/* Baked backdrop glows — same pattern as the hero blob: SVG with
-   feGaussianBlur, blurred once, cached, drifted with a cheap
-   compositor-only translate. */
-.site-backdrop-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.55;
-  user-select: none;
-  pointer-events: none;
-  animation: backdropDrift 120s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.site-backdrop-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 20%, transparent 48%, rgba(3, 4, 6, 0.36) 100%),
-    linear-gradient(180deg, rgba(3, 4, 6, 0) 60%, rgba(3, 4, 6, 0.4) 100%);
-}
-
-@keyframes backdropDrift {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(2.5%, -1.5%, 0); }
-}
-
-/* Dad Bot classifier dot pulse used inside a foreignObject. */
-@keyframes dadbot-dot-pulse {
-  0%, 100% { opacity: 0.4; }
-  50%      { opacity: 1; }
-}
-
-/* Staged 6s fade cycle for the Dad Bot chat — incoming first, then chip,
-   then reply, all fade out together so the greeting swap at t=0 of the
-   next cycle is visually silent. */
-@keyframes dadbot-incoming {
-  0%, 100%    { opacity: 0; }
-  10%, 85%    { opacity: 1; }
-}
-@keyframes dadbot-chip {
-  0%, 18%, 100% { opacity: 0; }
-  28%, 85%      { opacity: 1; }
-}
-@keyframes dadbot-reply {
-  0%, 36%, 100% { opacity: 0; }
-  46%, 85%      { opacity: 1; }
-}
-
-/* ------------------------------------------------------------------
-   CURSOR SPOTLIGHT — subtle ambient bloom following the pointer.
-   Mix-blend-mode screen lets the warm palette tint whatever's underneath
-   without feeling like a hard light.
-   ------------------------------------------------------------------ */
-
-.gradient-cursor {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  opacity: var(--cursor-opacity);
-  background:
-    radial-gradient(820px circle at var(--mx) var(--my), rgba(255, 145, 81, 0.18), transparent 65%),
-    radial-gradient(1040px circle at calc(var(--mx) + 140px) calc(var(--my) - 110px), rgba(255, 180, 100, 0.1), transparent 70%),
-    radial-gradient(960px circle at calc(var(--mx) - 180px) calc(var(--my) + 140px), rgba(89, 219, 210, 0.08), transparent 72%);
-  filter: blur(44px) saturate(1.05);
-  mix-blend-mode: screen;
-  transition: opacity 260ms ease;
-}
-
-/* ------------------------------------------------------------------
-   JOURNEY CARDS
-   ------------------------------------------------------------------ */
-
-.journey-card {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+/* Underline that draws in from the left on hover. Background-size is
+   cheap to animate and, unlike text-decoration, can be eased. */
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition:
-    border-color 400ms ease,
-    box-shadow 400ms ease;
-  /* Isolate per-card paint + layout. Repaints triggered by zoom, scroll,
-     or framer-motion springs stay inside the card and don't cascade
-     through the document. */
-  contain: layout paint;
+    background-size 600ms var(--ease-out),
+    color 300ms ease;
 }
 
-.journey-card[data-active="true"] {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 24px 100px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 0 0 1px color-mix(in srgb, var(--entry-accent) 18%, transparent);
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
 }
 
-.journey-preview-shell {
-  position: relative;
+.arrow {
+  transition: transform 500ms var(--ease-out);
+}
+
+.group:hover .arrow,
+.link:hover .arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ------------------------------------------------------------------
+   MOTION — page-load intro
+   Headline lines rise out of a mask; everything else fades up. Pure CSS
+   so it runs before hydration and never waits on JS.
+   ------------------------------------------------------------------ */
+
+.mask-line {
+  display: block;
   overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(8, 10, 16, 0.58);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 16px 60px rgba(0, 0, 0, 0.28);
+  /* Room for descenders and italic overhang, so the mask doesn't clip
+     glyphs once the line has settled. */
+  padding: 0 0.08em 0.1em;
+  margin: 0 -0.08em -0.1em;
 }
 
-/* The outer black viewport that every preview scene sits inside. Width is
-   fluid; aspect-ratio keeps the box consistent and guarantees scenes never
-   spill outside their container regardless of breakpoint. */
+.mask-line > span {
+  display: block;
+  animation: rise 1.2s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
+.intro {
+  animation: fade-up 1.1s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+/* ------------------------------------------------------------------
+   MOTION — scroll reveal
+   `html.js` is set by an inline script before first paint, so content is
+   never hidden without JS. Touch devices skip reveals entirely: the page
+   renders once, fully, like it always has on phones.
+   ------------------------------------------------------------------ */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 1s var(--ease-out),
+      transform 1.3s var(--ease-out);
+    transition-delay: var(--delay, 0ms);
+  }
+
+  html.js [data-reveal][data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   DISCLOSURE — height animates via grid rows (0fr → 1fr), so there's
+   no measuring and no layout thrash.
+   ------------------------------------------------------------------ */
+
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 700ms var(--ease-out),
+    opacity 500ms ease;
+}
+
+.expand[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.expand > * {
+  overflow: hidden;
+}
+
+.plus {
+  transition: transform 600ms var(--ease-out);
+}
+
+[aria-expanded="true"] .plus {
+  transform: rotate(45deg);
+}
+
+/* ------------------------------------------------------------------
+   PREVIEWS
+   ------------------------------------------------------------------ */
+
+/* The black viewport that every preview scene sits inside. aspect-ratio
+   keeps the box consistent so scenes never spill outside it. */
 .preview-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #0a0c14, #07080d);
-  /* Same containment story as .journey-card — keep the SVG animations'
-     re-paints inside the frame instead of bubbling up. */
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, #0b0c11, #08090c);
+  /* Keep the SVG animations' repaints inside the frame. */
   contain: layout paint;
 }
 
@@ -331,6 +230,12 @@ a {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* Off-screen previews are paused (see PreviewPlayer) — SMIL via
+   pauseAnimations(), CSS keyframes via this rule. */
+[data-paused] * {
+  animation-play-state: paused !important;
 }
 
 .preview-caption {
@@ -343,10 +248,10 @@ a {
   justify-content: space-between;
   font-family: var(--font-mono, ui-monospace);
   font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(239, 242, 255, 0.38);
+  color: rgba(239, 242, 255, 0.34);
 }
 
 .preview-caption-bottom {
@@ -354,25 +259,37 @@ a {
   bottom: 1rem;
 }
 
-/* ------------------------------------------------------------------
-   SECTION HEADING
-   ------------------------------------------------------------------ */
-
-.section-number {
-  font-family: var(--font-mono, ui-monospace);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--color-muted);
+/* Staged 6s cycle for the Dad Bot chat — incoming first, then chip, then
+   reply, each sliding up a few px as it lands; all fade out together so
+   the greeting swap at t=0 of the next cycle is visually silent. */
+@keyframes dadbot-incoming {
+  0%, 100% { opacity: 0; transform: translateY(6px); }
+  10%, 85% { opacity: 1; transform: none; }
+}
+@keyframes dadbot-chip {
+  0%, 18%, 100% { opacity: 0; transform: translateY(6px); }
+  28%, 85%      { opacity: 1; transform: none; }
+}
+@keyframes dadbot-reply {
+  0%, 36%, 100% { opacity: 0; transform: translateY(6px); }
+  46%, 85%      { opacity: 1; transform: none; }
 }
 
-.section-title {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: clamp(1.75rem, 4.6vw, 3.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  color: var(--color-fg);
+/* DraftKings last-deposit row — remounted per deposit, so a CSS
+   animation restarts reliably where a re-inserted SMIL <animate> may not. */
+@keyframes dk-flash {
+  0%   { opacity: 0; transform: translateY(3px); }
+  15%  { opacity: 1; transform: none; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  /* Captions crowd the scaled-down SVGs on phones and are barely
+     readable at that size. */
+  .preview-caption {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -380,65 +297,18 @@ a {
    ------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-blob-img,
-  .site-backdrop-img,
+  html {
+    scroll-behavior: auto;
+  }
+  .mask-line > span,
+  .intro,
   [data-preview-anim] {
     animation: none !important;
-    transform: none !important;
   }
-  .gradient-cursor {
-    opacity: 0 !important;
-  }
-}
-
-/* ------------------------------------------------------------------
-   MOBILE — the hero/backdrop blurs are now baked into static SVGs, so
-   the heavy live-filter gates from earlier iterations are gone. What
-   remains is keeping the body grain (mix-blend-mode is still expensive
-   to re-blend on scroll) and the journey-card accent dots in check.
-   ------------------------------------------------------------------ */
-@media (max-width: 768px) {
-  /* Both grains use `mix-blend-mode: overlay` which forces the compositor
-     to re-blend the entire stack on every paint, including every scroll
-     frame. With everything else baked into cached textures this was the
-     last expensive per-frame op left on phones. The grain is mostly
-     atmosphere — invisible at low opacity on a phone-sized screen — so
-     hiding it outright is the cheapest fix. */
-  .hero-blob-grain,
-  body::before {
-    display: none !important;
-  }
-  /* Each journey card has two `blur(120px)` accent dots — six cards meant
-     ~12 of these stacked. Halve the blur on mobile so the GPU can breathe. */
-  .journey-card > [class*="blur-["] {
-    filter: blur(56px) !important;
-    opacity: 0.7;
-  }
-  /* Preview captions sit at fixed 1rem offsets from the frame edges, but
-     SVG content scales with the frame and ends up crowding those zones on
-     phone (Smarts arrows at viewBox y=172 → ~y=141 in a 164px-tall mobile
-     frame; UTSC bottom hidden node at y=168 → ~y=138). The captions are
-     also barely readable at the scaled-down font size. Hide them on mobile
-     so the SVGs have a clean surface to render against. */
-  .preview-caption {
-    display: none;
-  }
-}
-
-/* Touch devices — no cursor, so the pointer bloom is pure overhead.
-   Hidden via display:none so it never composites or paints. Plus, the
-   site should "load once" on phones — no scroll-triggered reveals,
-   parallax, or activate/inactive opacity flicker. !important wins over
-   React's inline styles so the first paint is already revealed. */
-@media (hover: none) and (pointer: coarse) {
-  .gradient-cursor {
-    display: none !important;
-  }
-  [data-reveal],
-  .journey-card {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-    transition: none !important;
+  .expand,
+  .plus,
+  .link,
+  .arrow {
+    transition: none;
   }
 }

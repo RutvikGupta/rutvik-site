@@ -1,10 +1,12 @@
 "use client";
 
+import { eased } from "./anim";
+
 /**
  * UTSC CAP Lab — neural-network framework for cognitive modelling.
  *
- * 3-layer feedforward net. Pulses travel the full depth: they go along an
- * input→hidden edge, pause at the hidden node, then continue along a
+ * 3-layer feedforward net. Pulses travel the full depth: they ease along an
+ * input→hidden edge, pause at the hidden node, then ease along a
  * hidden→output edge so the animation visibly passes all the way through.
  */
 
@@ -42,11 +44,27 @@ const traces: Array<{ a: Edge; b: Edge; delay: number }> = [
   { a: edgesInputHidden[9],  b: edgesHiddenOutput[2],  delay: 2.4 },
 ];
 
+const DUR = 3.6;
+
 function pathFor(trace: { a: Edge; b: Edge }) {
   const [ax, ay] = trace.a.from;
   const [mx, my] = trace.a.to;
   const [bx, by] = trace.b.to;
   return `M${ax},${ay} L${mx},${my} L${bx},${by}`;
+}
+
+// keyPoints are fractions of path *length*, so the hidden-node stop sits
+// at len(a) / (len(a) + len(b)) rather than at 0.5.
+function motionFor(trace: { a: Edge; b: Edge }) {
+  const la = Math.hypot(trace.a.to[0] - trace.a.from[0], trace.a.to[1] - trace.a.from[1]);
+  const lb = Math.hypot(trace.b.to[0] - trace.b.from[0], trace.b.to[1] - trace.b.from[1]);
+  const mid = +(la / (la + lb)).toFixed(4);
+  return {
+    keyPoints: `0;${mid};${mid};1`,
+    keyTimes: "0;0.4;0.56;1",
+    calcMode: "spline" as const,
+    keySplines: "0.45 0 0.55 1;0 0 1 1;0.45 0 0.55 1",
+  };
 }
 
 export function UTSCPreview() {
@@ -81,16 +99,16 @@ export function UTSCPreview() {
           >
             <animateMotion
               path={pathFor(t)}
-              dur="3.6s"
-              begin={`${t.delay}s`}
+              {...motionFor(t)}
+              dur={`${DUR}s`}
+              begin={`${t.delay - DUR}s`}
               repeatCount="indefinite"
             />
             <animate
               attributeName="opacity"
-              values="0;1;1;1;0"
-              keyTimes="0;0.06;0.48;0.92;1"
-              dur="3.6s"
-              begin={`${t.delay}s`}
+              {...eased([0, 1, 1, 0], [0, 0.08, 0.9, 1])}
+              dur={`${DUR}s`}
+              begin={`${t.delay - DUR}s`}
               repeatCount="indefinite"
             />
           </circle>
@@ -117,9 +135,9 @@ export function UTSCPreview() {
               >
                 <animate
                   attributeName="opacity"
-                  values="0.45;1;0.45"
+                  {...eased([0.45, 1, 0.45])}
                   dur="3.2s"
-                  begin={`${li * 0.35 + y * 0.01}s`}
+                  begin={`${-(li * 0.35 + y * 0.01)}s`}
                   repeatCount="indefinite"
                 />
               </circle>

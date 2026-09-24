@@ -1,207 +1,108 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/header";
-import { HeroStage } from "@/components/hero-stage";
 import { JourneyEntry } from "@/components/journey-item";
-import { Reveal } from "@/components/reveal";
-import { SectionHeading } from "@/components/section-heading";
 import { journey } from "@/lib/content";
 
-// Three short bio lines that sit under the hero. No counters — research
-// on good personal sites shows counter grids ("5Y / 4 companies") read as
-// portfolio/resume language, not personal voice.
-const heroFacts = [
-  {
-    label: "Now",
-    value: "Fathom Health",
-    detail: "Backend + data, LLM-driven medical coding",
-  },
-  {
-    label: "Based",
-    value: "Toronto",
-    detail: "Mostly remote, sometimes downtown",
-  },
-  {
-    label: "Offline",
-    value: "Tennis · Reading · Biking · Building",
-    detail: "A court, a book, a trail — or another weekend build",
-  },
+const links = [
+  { label: "GitHub", href: "https://github.com/rutvikgupta" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/rutvikrgupta" },
+  { label: "Resume", href: "/resume.pdf" },
 ];
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <div data-reveal="" className="mb-2 flex items-center gap-4">
+      <h2 className="label">{children}</h2>
+      <span className="h-px flex-1 bg-white/[0.08]" />
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="relative z-10">
+    <>
       <Header />
 
-      <main className="relative">
-        {/* HERO */}
-        <section
-          id="intro"
-          className="relative mx-auto flex min-h-[92dvh] max-w-[1400px] flex-col justify-between px-6 pb-10 pt-8 md:px-10 md:pb-14 md:pt-4"
-        >
-          <HeroStage />
-
-          <div className="relative z-10 flex flex-1 flex-col justify-end">
-            <h1 className="hero-headline">
-              <span className="block">Hi,</span>
-              <span className="block">
-                <span className="hero-italic">I&apos;m</span> Rutvik.
+      <main className="mx-auto max-w-[1120px] px-6 md:px-10">
+        {/* INTRO */}
+        <section id="intro" className="pb-24 pt-16 md:pb-36 md:pt-28">
+          <h1 className="display">
+            <span className="mask-line">
+              <span style={{ ["--i" as string]: 1 }}>
+                Hi, <em>I&apos;m</em> Rutvik.
               </span>
-              <span className="block">
-                <span className="hero-italic">I build</span> systems.
+            </span>
+            <span className="mask-line">
+              <span style={{ ["--i" as string]: 2 }}>
+                <em>I build</em> systems.
               </span>
-            </h1>
+            </span>
+          </h1>
 
-            <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,26rem)_1fr] md:items-end md:gap-10">
-              <p className="max-w-md text-[14px] leading-[1.6] text-white/72 md:text-[15px]">
-                Software engineer in Toronto. Right now at Fathom Health,
-                building LLM-driven infrastructure that automates medical
-                coding for US hospital networks. Before that: payments at
-                DraftKings, a status page at TD, self-driving sim at Huawei
-                Noah&apos;s Ark, and cognitive-neuroscience research at UTSC.
-              </p>
+          <p
+            className="intro mt-10 max-w-[36rem] text-[17px] leading-[1.65] text-white/65 md:mt-12 md:text-[19px]"
+            style={{ ["--i" as string]: 4 }}
+          >
+            Software engineer in Toronto. Right now at{" "}
+            <a
+              href="https://fathomhealth.co"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link text-white/90"
+            >
+              Fathom Health
+            </a>
+            , building LLM-driven infrastructure that automates medical coding
+            for US hospital networks. Off the clock: tennis, reading, biking,
+            and another weekend build.
+          </p>
+        </section>
 
-              <div className="flex flex-wrap items-center gap-3 md:justify-end">
+        {/* WORK */}
+        <section id="journey" className="pb-12">
+          <SectionLabel>Work</SectionLabel>
+          {journey.map((item) => (
+            <JourneyEntry key={item.slug} item={item} />
+          ))}
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact" className="pb-24 pt-8 md:pb-32">
+          <SectionLabel>Contact</SectionLabel>
+          <div data-reveal="" className="pt-10 md:pt-14">
+            <p className="text-[15px] text-white/55">
+              Open to backend, data, or AI-adjacent work.
+            </p>
+            <a
+              href="mailto:rutvikragupta@gmail.com"
+              className="link mt-4 inline-flex max-w-full items-center gap-3 break-all text-[26px] font-semibold tracking-[-0.045em] text-fg sm:break-normal sm:text-[40px] md:text-[56px]"
+            >
+              rutvikragupta@gmail.com
+            </a>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/55">
+              {links.map((l) => (
                 <a
-                  href="#journey"
-                  className="group/cta inline-flex items-center gap-2 rounded-full border border-white/28 bg-white/[0.04] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-all hover:border-white/48 hover:bg-white/[0.08]"
-                >
-                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/44 text-[9px]">
-                    ↓
-                  </span>
-                  Read on
-                </a>
-                <a
-                  href="/resume.pdf"
+                  key={l.label}
+                  href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/64 transition-colors hover:text-white"
+                  className="link inline-flex items-center gap-1 hover:text-white"
                 >
-                  Resume
-                  <ArrowUpRight size={12} strokeWidth={1.6} />
+                  {l.label}
+                  <ArrowUpRight size={13} strokeWidth={1.5} className="arrow" />
                 </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Bio strip — not counters, just small facts. */}
-          <div className="relative z-10 mt-10 border-t border-white/10 pt-6">
-            <div className="flex flex-col gap-6 md:flex-row md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-8">
-              {heroFacts.map((f) => (
-                <div key={f.label} className="flex flex-col gap-2">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/44">
-                    [ {f.label} ]
-                  </div>
-                  <div className="text-[17px] font-semibold leading-tight tracking-[-0.035em] text-white/92 md:text-[18px]">
-                    {f.value}
-                  </div>
-                  <div className="text-[12px] leading-[1.5] text-white/52">
-                    {f.detail}
-                  </div>
-                </div>
               ))}
             </div>
           </div>
         </section>
-
-        {/* WORK */}
-        <section
-          id="journey"
-          className="mx-auto max-w-[1400px] px-6 pb-12 pt-20 md:px-10 md:pt-28"
-        >
-          <Reveal>
-            <SectionHeading
-              number="01"
-              label="Work"
-              title="What I’ve actually done."
-            />
-            <p className="mb-14 max-w-xl text-[14px] leading-[1.6] text-white/56 md:text-[15px]">
-              The longer story behind each chapter.
-            </p>
-          </Reveal>
-
-          <div className="space-y-6 lg:space-y-10">
-            {journey.map((item, index) => (
-              <JourneyEntry
-                key={item.slug}
-                item={item}
-                isCurrent={index === 0}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* CONTACT */}
-        <Reveal>
-          <section
-            id="contact"
-            className="mx-auto max-w-[1400px] px-6 py-24 md:px-10 md:py-32"
-          >
-            <SectionHeading
-              number="02"
-              label="Contact"
-              title="Say hi."
-            />
-            <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015))] p-8 md:p-12">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(255,140,80,0.08),transparent_30%),radial-gradient(circle_at_88%_82%,rgba(89,239,255,0.06),transparent_34%)]" />
-              <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-                <div>
-                  <p className="max-w-xl text-[15px] leading-[1.7] text-white/68 md:text-[16px]">
-                    Open to backend, data, or AI-adjacent work.
-                  </p>
-                  <a
-                    href="mailto:rutvikragupta@gmail.com"
-                    className="group/mail mt-8 inline-flex max-w-full flex-wrap items-center gap-3 break-all text-[20px] font-semibold leading-none tracking-[-0.045em] text-white transition-colors hover:text-white/84 sm:gap-4 sm:break-normal sm:text-[28px] sm:tracking-[-0.06em] md:text-[56px]"
-                  >
-                    rutvikragupta@gmail.com
-                    <ArrowRight
-                      size={20}
-                      strokeWidth={1.4}
-                      className="transition-transform group-hover/mail:translate-x-1 sm:hidden"
-                    />
-                    <ArrowRight
-                      size={28}
-                      strokeWidth={1.4}
-                      className="hidden transition-transform group-hover/mail:translate-x-1 sm:block"
-                    />
-                  </a>
-                </div>
-
-                <div className="flex flex-wrap gap-3 lg:justify-end">
-                  <a
-                    href="https://github.com/rutvikgupta"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-white/12 bg-white/[0.04] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/76 transition-all hover:border-white/28 hover:bg-white/[0.07] hover:text-white"
-                  >
-                    GitHub
-                  </a>
-                  <a
-                    href="https://linkedin.com/in/rutvikrgupta"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-white/12 bg-white/[0.04] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/76 transition-all hover:border-white/28 hover:bg-white/[0.07] hover:text-white"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href="/resume.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-white/12 bg-white/[0.04] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/76 transition-all hover:border-white/28 hover:bg-white/[0.07] hover:text-white"
-                  >
-                    Resume
-                  </a>
-                </div>
-              </div>
-            </div>
-          </section>
-        </Reveal>
       </main>
 
-      <footer className="mx-auto flex max-w-[1400px] items-center justify-between px-6 pb-8 text-[10px] font-bold uppercase tracking-[0.18em] text-white/38 md:px-10">
-        <span>Rutvik Gupta · {new Date().getFullYear()}</span>
-        <span>Built in Toronto</span>
+      <footer className="mx-auto max-w-[1120px] px-6 md:px-10">
+        <div className="flex items-center justify-between border-t border-white/[0.08] py-8 font-mono text-[11px] text-white/30">
+          <span>© {new Date().getFullYear()} Rutvik Gupta</span>
+          <span>Toronto</span>
+        </div>
       </footer>
-    </div>
+    </>
   );
 }

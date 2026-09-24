@@ -1,5 +1,7 @@
 "use client";
 
+import { eased } from "./anim";
+
 /**
  * SMARTS — multi-agent autonomous-driving simulator.
  *
@@ -9,8 +11,11 @@
  *   • North-bound on the east lane   (x = 168)
  *   • South-bound on the west lane   (x = 152)
  *
- * Delays are staggered so each agent crosses the intersection center at
- * ~1.3s apart — four clean through-passes, no overlap at the center.
+ * Every agent shares one 5.6s loop and reaches the intersection center
+ * halfway through it, so the (negative) begins below space the crossings
+ * exactly 1.4s apart — forever. Separate durations per agent used to drift
+ * out of phase until cars overlapped in the middle. Negative begins also
+ * start every car mid-route instead of parked at the SVG origin.
  * Every rect is drawn centered on its motion origin and uses
  * `rotate="auto"` so north/south cars automatically render as vertical
  * and moving vehicles point the direction of travel.
@@ -21,29 +26,25 @@ const agents = [
     id: "east",
     path: "M -28 108 L 348 108",
     fill: "rgba(116,198,255,0.94)",
-    dur: "5.4s",
-    delay: "0s",
+    begin: "-5.6s",
   },
   {
     id: "south",
     path: "M 152 -28 L 152 228",
     fill: "rgba(154,226,180,0.95)",
-    dur: "5.2s",
-    delay: "1.4s",
+    begin: "-4.2s",
   },
   {
     id: "west",
     path: "M 348 92 L -28 92",
     fill: "rgba(239,242,255,0.82)",
-    dur: "6s",
-    delay: "2.8s",
+    begin: "-2.8s",
   },
   {
     id: "north",
     path: "M 168 228 L 168 -28",
     fill: "rgba(124,140,255,0.92)",
-    dur: "5.6s",
-    delay: "4.2s",
+    begin: "-1.4s",
   },
 ];
 
@@ -112,10 +113,10 @@ export function SmartsPreview() {
           strokeDasharray="3 4"
           data-preview-anim
         >
-          <animate attributeName="r" values="28;42;28" dur="3.6s" repeatCount="indefinite" />
+          <animate attributeName="r" {...eased([28, 42, 28])} dur="3.6s" repeatCount="indefinite" />
           <animate
             attributeName="opacity"
-            values="0.45;0.85;0.45"
+            {...eased([0.45, 0.85, 0.45])}
             dur="3.6s"
             repeatCount="indefinite"
           />
@@ -123,7 +124,7 @@ export function SmartsPreview() {
         <circle cx="160" cy="100" r="2.6" fill="rgba(116,198,255,0.94)" data-preview-anim>
           <animate
             attributeName="opacity"
-            values="0.5;1;0.5"
+            {...eased([0.5, 1, 0.5])}
             dur="1.8s"
             repeatCount="indefinite"
           />
@@ -144,8 +145,8 @@ export function SmartsPreview() {
           >
             <animateMotion
               path={a.path}
-              dur={a.dur}
-              begin={a.delay}
+              dur="5.6s"
+              begin={a.begin}
               repeatCount="indefinite"
               rotate="auto"
             />

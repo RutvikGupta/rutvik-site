@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { EASE_OUT, eased } from "./anim";
 
 /**
  * Lyra — Spotify listening → 3D force-directed graph.
@@ -149,17 +150,17 @@ export function LyraPreview() {
           >
             <animate
               attributeName="opacity"
-              values="0.55;1;0.55"
+              {...eased([0.55, 1, 0.55])}
               dur={`${3.4 + (i % 5) * 0.4}s`}
-              begin={`${(i * 0.27) % 3}s`}
+              begin={`${-((i * 0.27) % 3)}s`}
               repeatCount="indefinite"
             />
           </circle>
         ))}
 
         {/* now-playing halo — keyed on livingIndex so the ripple
-            restarts when the highlighted node changes. Radii also bumped
-            for mobile readability. */}
+            restarts when the highlighted node changes. It expands and
+            fades like a sonar ping (ease-out), then starts over. */}
         <g key={`halo-${livingIndex}`}>
           <circle
             cx={living.x}
@@ -172,13 +173,13 @@ export function LyraPreview() {
           >
             <animate
               attributeName="r"
-              values="4.5;17;4.5"
+              {...eased([4.5, 18], undefined, EASE_OUT)}
               dur="2.4s"
               repeatCount="indefinite"
             />
             <animate
               attributeName="opacity"
-              values="0.9;0;0.9"
+              {...eased([0.9, 0], undefined, EASE_OUT)}
               dur="2.4s"
               repeatCount="indefinite"
             />
@@ -192,7 +193,7 @@ export function LyraPreview() {
           >
             <animate
               attributeName="r"
-              values="1.4;2.4;1.4"
+              {...eased([1.4, 2.4, 1.4])}
               dur="1.4s"
               repeatCount="indefinite"
             />
